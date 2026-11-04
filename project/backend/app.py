@@ -7,9 +7,9 @@ POST /predict with JSON: {"text": "..."} → {"prediction": "Real News" | "Fake 
 
 import os
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 
-from model_interface import predict
+from model_interface import predict, model_status
 
 app = Flask(__name__)
 
@@ -29,7 +29,7 @@ except ImportError:
 def predict_route():
     data = request.get_json(silent=True)
 
-    if not data:
+    if not isinstance(data, dict):
         return jsonify({"error": "No text provided"}), 400
 
     user_text = data.get("text")
@@ -54,7 +54,21 @@ def predict_route():
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok"})
+    state = model_status()
+    return jsonify({"status": "ok" if state["ready"] else "model_not_ready", **state}), (200 if state["ready"] else 503)
+
+
+FRONTEND_DIR = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+
+
+@app.get("/")
+def frontend_index():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.get("/<path:filename>")
+def frontend_file(filename):
+    return send_from_directory(FRONTEND_DIR, filename)
 
 
 if __name__ == "__main__":

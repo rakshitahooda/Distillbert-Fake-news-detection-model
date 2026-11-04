@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const API_URL = "http://127.0.0.1:5003/predict";
+  const API_URL = window.FAKE_NEWS_API_URL || "/predict";
 
   const textInput = document.getElementById("text-input");
   const predictBtn = document.getElementById("predict-btn");
@@ -95,7 +95,7 @@
       showResult(data.prediction);
     } catch (err) {
       hideLoading();
-      showError("Could not reach the server. Is the Flask backend running on port 5003?");
+      showError("Could not reach the API. Open this app through the Flask backend or configure window.FAKE_NEWS_API_URL.");
     } finally {
       predictBtn.disabled = false;
     }

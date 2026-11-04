@@ -1,42 +1,7 @@
-# Fake News Detection using Machine Learning
+# DistilBERT news classification demo
 
-## Project Description
-This project focuses on detecting fake news articles using machine learning techniques. The model is trained on news datasets containing labeled articles categorized as **real** or **fake**. By analyzing textual patterns and features in the news content, the system learns to classify whether a given article is authentic or misleading.
+A Flask API and browser interface for an educational, fine-tuned DistilBERT classifier. See [setup and testing](project/README.md).
 
-The goal of this project is to demonstrate how **natural language processing (NLP)** and **machine learning** can be used to help identify misinformation in online news.
+The repository contains tokenizer and configuration files, but **not the trained weights**. The server can open the interface without them; predictions return a clear `503` until the original trained export is restored. No working model download is supplied in this repository.
 
----
-
-## Features
-- Data preprocessing and cleaning of news articles
-- Labeling of fake and real news data
-- Training a machine learning classification model
-- Predicting whether a news article is **fake or real**
-- Structured pipeline for loading, processing, and training data
-
----
-
-## Dataset
-The dataset used for this project was obtained from **Kaggle**.
-
-It contains two CSV files:
-
-- `Fake.csv` – news articles labeled as fake  
-- `True.csv` – news articles labeled as real  
-
-Dataset Source: Kaggle Fake and Real News Dataset
-
-To run the project, download the dataset from Kaggle and place the files inside the project directory.
-
----
-
-## Technologies Used
-- Python
-- Pandas
-- PyTorch
-- Scikit-learn
-- NumPy
-
----
-
-## Project Structure
+Model labels are predictions, not independent fact-checks. Do not use this demo to verify whether a specific claim is true.

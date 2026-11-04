@@ -1,151 +1,38 @@
-# Fake News Detection System
+# DistilBERT news classification demo
 
-A clean, modern web interface and Flask backend that uses a fine-tuned **DistilBERT** model to classify news text as **Real News** or **Fake News**.
+Flask serves the HTML interface and `/predict` on one origin. The classifier uses only the local `my_fake_news_model` export; it does not silently substitute an untrained or unrelated model.
 
----
+## Current model dependency
 
-## Project Structure
+Configuration and tokenizer files are included. Trained weights are missing, and no working author release or shared download is provided here. Restore the original, compatible `model.safetensors` (or `pytorch_model.bin`) and any required shards inside `project/my_fake_news_model/`. A config or tokenizer is not a trained classifier. Retraining would be a separate task requiring the original dataset, preprocessing, label mapping, training and evaluation procedure.
 
-```
-project/
-├── backend/
-│   ├── app.py              # Flask app, POST /predict endpoint
-│   ├── model_interface.py  # Loads model from my_fake_news_model/, runs inference
-│   └── requirements.txt    # Python dependencies
-├── my_fake_news_model/     # Trained model (config, tokenizer, weights*)
-│   ├── config.json
-│   ├── tokenizer.json
-│   ├── tokenizer_config.json
-│   └── model.safetensors   # ⬇ Download separately (see below)
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── .gitignore
-└── README.md
-```
+Until weights are restored, the frontend opens normally but `/predict` returns a helpful `503`. `/health` reports `model_not_ready`; after the first successful lazy model load it reports `ok`. This is deliberate, not a successful inference test.
 
-> \* `model.safetensors` (~255 MB) is **not** included in the repository.  
-> Follow the steps below to obtain it.
+## Run
 
----
-
-## Dataset
-
-The model was trained on fake-news datasets available on Kaggle:
-
-1. [Fake and Real News Dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset)
-2. [Fake News Classification](https://www.kaggle.com/datasets/saurabhshahane/fake-news-classification)
-
-> Datasets are **not** included in this repo because of their size.  
-> If you need them for retraining, download them from Kaggle and place the CSV files in a `data/` folder at the project root.
-
----
-
-## Prerequisites
-
-- **Python 3.8+**
-- A modern browser (Chrome, Firefox, Safari, Edge)
-
----
-
-## Setup
-
-### 1. Clone the repository
+From the repository root, using Python 3.10 or newer:
 
 ```bash
-git clone <repo-url>
-cd project
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+python -m pip install -r project/backend/requirements.txt
+python project/backend/app.py
 ```
 
-### 2. Create a virtual environment and install dependencies
+Open http://127.0.0.1:5003. Do not open the HTML directly: Flask also serves its stylesheet and JavaScript, and the frontend posts to same-origin `/predict`. For an intentionally separate frontend host, set `window.FAKE_NEWS_API_URL` before loading `script.js`.
+
+## Test
+
+The API regression tests do not need model downloads or PyTorch; they exercise missing-model behavior and mock a successful response.
 
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate   # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install flask flask-cors pytest
+python -m pytest project/backend/tests -q
 ```
 
-### 3. Download the trained model weights
+These checks cover invalid JSON, input types, empty input, unavailable model assets, response shape, honest readiness and same-origin frontend serving. They do not measure classification accuracy or prove inference with the missing weights.
 
-The `model.safetensors` file (~255 MB) is too large for GitHub.
+## Interpretation
 
-**Option A** — Download from the release / shared link provided by the author and place it at:
-
-```
-my_fake_news_model/model.safetensors
-```
-
-**Option B** — Retrain the model yourself using the Kaggle datasets above.
-
-### 4. Run the Flask backend
-
-```bash
-cd backend
-python app.py
-```
-
-You should see:
-
-```
-[INFO] Server running
- * Running on http://127.0.0.1:5003
-```
-
-Leave this terminal open.
-
-### 5. Open the frontend
-
-**Option A – Open the HTML file directly**
-
-- Double-click `frontend/index.html`, or
-- From terminal: `open frontend/index.html` (macOS)
-
-**Option B – Use a simple local server (recommended to avoid CORS issues)**
-
-```bash
-cd frontend
-python -m http.server 8080
-```
-
-Then open: **http://127.0.0.1:8080** in your browser.
-
----
-
-## How to Use
-
-1. Make sure the backend is running (`python app.py` in `backend/`).
-2. Open the frontend in your browser.
-3. Type or paste a news headline or article text into the input field.
-4. Click **Predict** (or press Enter).
-5. The result card will display: **Real News** or **Fake News**.
-
-### Test the API directly (optional)
-
-```bash
-curl -X POST http://127.0.0.1:5003/predict \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Some news headline here"}'
-```
-
-```json
-{"prediction": "Real News"}
-```
-
----
-
-## Tech Stack
-
-| Layer    | Technology                     |
-| -------- | ------------------------------ |
-| Model    | DistilBERT (HuggingFace)       |
-| Frontend | HTML, CSS, Vanilla JavaScript  |
-| Backend  | Python, Flask                  |
-| API      | POST `/predict`, JSON in/out   |
-
----
-
-## License
-
-For educational use (e.g. B.Tech project).
+Labels are model predictions, not fact-checks. The code retains the original mapping of class 0 to `Real News` and class 1 to `Fake News`; verify that mapping against the original trained model before relying on outputs. Any evaluation requires a suitable held-out dataset.

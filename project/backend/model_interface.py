@@ -1,13 +1,12 @@
 """
 Model Interface - Locked to my_fake_news_model only.
-Loads once at startup. No multi-model logic. Optimized inference.
+Loads lazily once on the first prediction. No multi-model logic. Optimized inference.
 """
 
 import os
-import sys
+from threading import Lock
 
-import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+_load_lock = Lock()
 
 # ---------------------------------------------------------------------------
 # STRICT MODEL LOCK - System uses ONLY this model. No dynamic model loading.
@@ -24,8 +23,8 @@ _model_ready = False
 _device = None
 
 
-def _ensure_model_loaded():
-    """Load model and tokenizer once at startup. Verify and log each step."""
+def _load_model():
+    """Load model and tokenizer once on demand. Verify and log each step."""
     global tokenizer, model, _model_ready, _device
 
     if _model_ready:
@@ -34,16 +33,22 @@ def _ensure_model_loaded():
     print("[INFO] Checking model path…")
     if not os.path.isdir(MODEL_PATH):
         print(f"[ERROR] Model directory not found: {MODEL_PATH}")
-        print("[ERROR] Server cannot start. Ensure my_fake_news_model exists in project root.")
-        sys.exit(1)
+        print("[ERROR] Predictions are unavailable. Ensure my_fake_news_model exists in project root.")
+        raise RuntimeError("Trained model assets are unavailable. Restore the original my_fake_news_model export.")
     print("[INFO] Model path exists")
+
+    weights = ("model.safetensors", "pytorch_model.bin", "model.safetensors.index.json", "pytorch_model.bin.index.json")
+    if not any(os.path.isfile(os.path.join(MODEL_PATH, name)) for name in weights):
+        raise RuntimeError("Trained model weights are missing. Restore model.safetensors or pytorch_model.bin from the original trained export.")
+
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     print("[INFO] Loading tokenizer…")
     try:
         tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, local_files_only=True)
     except Exception as e:
         print(f"[ERROR] Tokenizer load failed: {e}")
-        sys.exit(1)
+        raise RuntimeError("Trained model assets are unavailable. Restore the original my_fake_news_model export.")
     print("[INFO] Tokenizer loaded successfully")
 
     print("[INFO] Loading model…")
@@ -53,7 +58,7 @@ def _ensure_model_loaded():
         )
     except Exception as e:
         print(f"[ERROR] Model load failed: {e}")
-        sys.exit(1)
+        raise RuntimeError("Trained model assets are unavailable. Restore the original my_fake_news_model export.")
     print("[INFO] Model loaded successfully")
 
     model.eval()
@@ -72,8 +77,14 @@ def _ensure_model_loaded():
     _model_ready = True
 
 
-# Load at module import (server startup)
-_ensure_model_loaded()
+def _ensure_model_loaded():
+    """Load lazily under a lock; a missing export must not terminate Flask."""
+    with _load_lock:
+        _load_model()
+
+
+def model_status():
+    return {"ready": _model_ready, "model": MODEL_NAME}
 
 
 def predict(text: str) -> str:
@@ -81,12 +92,12 @@ def predict(text: str) -> str:
     Run inference using the global model. No reload. Lightweight and fast.
     Returns "Real News" or "Fake News". Label 0 = Real, Label 1 = Fake.
     """
-    if not _model_ready or model is None or tokenizer is None:
-        raise RuntimeError("Model not loaded")
-
     text = (text or "").strip()
     if not text:
         raise ValueError("No text provided")
+
+    _ensure_model_loaded()
+    import torch
 
     print("[INFO] Received prediction request")
     print("[INFO] Running inference using my_fake_news_model")
