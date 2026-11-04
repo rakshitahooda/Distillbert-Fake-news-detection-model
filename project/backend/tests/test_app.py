@@ -27,7 +27,7 @@ def test_missing_weights_returns_503_not_process_exit(client, tmp_path, monkeypa
 
 def test_prediction_response_contract(client, monkeypatch):
     monkeypatch.setattr(server, 'predict', lambda text: 'Real News')
-    assert client.post('/predict', json={'text': 'a headline'}).json == {'prediction': 'Real News'}
+    assert client.post('/predict', json={'text': 'a headline'}).json == {'prediction': 'Real News', 'model': model_interface.MODEL_NAME, 'replacement': True}
 
 
 def test_health_does_not_claim_ready_without_model(client, monkeypatch):

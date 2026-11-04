@@ -1,7 +1,7 @@
 """
 Flask backend for Fake News Detection System.
 
-Locked to my_fake_news_model only. No multi-model or dropdown logic.
+Uses the explicitly attributed GhostFaith replacement, not the lost original.
 POST /predict with JSON: {"text": "..."} → {"prediction": "Real News" | "Fake News"}
 """
 
@@ -43,7 +43,7 @@ def predict_route():
 
     try:
         result = predict(user_text)
-        return jsonify({"prediction": result})
+        return jsonify({"prediction": result, "model": model_status()["model"], "replacement": True})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except RuntimeError as e:

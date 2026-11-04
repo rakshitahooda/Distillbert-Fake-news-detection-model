@@ -1,7 +1,7 @@
 # DistilBERT news classification demo
 
-A Flask API and browser interface for an educational, fine-tuned DistilBERT classifier. See [setup and testing](project/README.md).
+A Flask API and browser interface for educational news classification. See [setup and testing](project/README.md).
 
-The repository contains tokenizer and configuration files, but **not the trained weights**. The server can open the interface without them; predictions return a clear `503` until the original trained export is restored. No working model download is supplied in this repository.
+The original trained model was lost. This version offers a clearly attributed third-party replacement: [GhostFaith/distilbert-fakenews](https://huggingface.co/GhostFaith/distilbert-fakenews) by Amey Dande, declared MIT in its model card. It is not the original model and was not trained by this repository's author. The pinned, checksum-verified download is explicit; weights are not committed to Git.
 
 Model labels are predictions, not independent fact-checks. Do not use this demo to verify whether a specific claim is true.
