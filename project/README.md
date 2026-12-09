@@ -41,3 +41,7 @@ Regression tests cover invalid JSON, input types, empty input, missing assets, r
 ## Interpretation and limitations
 
 The source model card maps class 0 to `Real News` and class 1 to `Fake News`; inference uses its documented 256-token truncation. The UI and API identify the replacement. Long articles are truncated. These are learned dataset labels, not evidence that a claim is true or false. English/WELFake patterns may not generalize to other sources, languages, satire or recent events. No independent held-out accuracy evaluation or live deployment has been performed. The source's reported metrics are not independently reproduced here.
+
+## License
+
+This project code is released under the MIT License. See [LICENSE](../LICENSE) for the full text. The replacement model weights are third-party work from GhostFaith/distilbert-fakenews (Amey Dande), declared MIT in its model card; the pinned download in `project/backend/download_model.py` and its checksums govern the weights, which are not committed to Git. Model labels are predictions, not fact-checks.
