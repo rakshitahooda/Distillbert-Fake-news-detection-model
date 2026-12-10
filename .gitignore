@@ -2,3 +2,4 @@
 
 .venv-recovery/
 project/replacement_model/
+.DS_Store
