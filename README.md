@@ -8,12 +8,23 @@ Model labels are predictions, not independent fact-checks. Do not use this demo 
 
 ## Run and test
 
-From the repository root:
+From the repository root, using the commands for your shell.
 
-```bash
+### macOS/Linux
+
+```sh
 python -m venv .venv
 source .venv/bin/activate
-# Windows: .venv\Scripts\activate
+python -m pip install -r project/backend/requirements.txt
+python project/backend/download_model.py
+python project/backend/app.py
+```
+
+### Windows PowerShell
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 python -m pip install -r project/backend/requirements.txt
 python project/backend/download_model.py
 python project/backend/app.py
@@ -21,7 +32,9 @@ python project/backend/app.py
 
 Open http://127.0.0.1:5003. Do not open the HTML directly: Flask serves the interface on one origin.
 
-```bash
+With the virtual environment still activated, run the tests from the repository root. The same commands work in both shells:
+
+```sh
 python -m pip install pytest==8.4.2
 python -m pytest project/backend/tests -q
 ```
